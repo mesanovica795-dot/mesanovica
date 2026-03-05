@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atomlehre – Lernkarten</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0f1a;
+    --surface: #161829;
+    --card-front: #1b1f3a;
+    --card-back: #0d2235;
+    --accent: #4fc3f7;
+    --accent2: #f48fb1;
+    --text: #e8eaf6;
+    --muted: #7986cb;
+    --border: rgba(79,195,247,0.15);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(79,195,247,0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 80%, rgba(244,143,177,0.07) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 0.4rem;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+  }
+
+  .controls {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .progress-info {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+
+  .progress-bar-wrap {
+    width: min(400px, 80vw);
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* CARD SCENE */
+  .scene {
+    width: min(560px, 92vw);
+    height: 320px;
+    perspective: 1200px;
+    position: relative;
+    z-index: 1;
+    cursor: pointer;
+  }
+
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.65s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  }
+
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    padding: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .card-front {
+    background: var(--card-front);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  .card-back {
+    background: var(--card-back);
+    transform: rotateY(180deg);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(79,195,247,0.08);
+    border-color: rgba(79,195,247,0.2);
+  }
+
+  .card-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    font-weight: 500;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+  }
+
+  .card-front .card-label {
+    color: var(--accent2);
+    background: rgba(244,143,177,0.1);
+    border: 1px solid rgba(244,143,177,0.2);
+  }
+
+  .card-back .card-label {
+    color: var(--accent);
+    background: rgba(79,195,247,0.1);
+    border: 1px solid rgba(79,195,247,0.2);
+  }
+
+  .card-text {
+    font-size: clamp(0.95rem, 2.5vw, 1.25rem);
+    line-height: 1.6;
+    font-weight: 400;
+    color: var(--text);
+  }
+
+  .card-front .card-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    font-style: italic;
+    color: #c5cae9;
+  }
+
+  .card-back .card-text {
+    color: #b3e5fc;
+    font-weight: 500;
+    font-size: clamp(1rem, 2.5vw, 1.35rem);
+  }
+
+  .hint {
+    margin-top: 1.5rem;
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    position: relative;
+    z-index: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  button {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border: none;
+    border-radius: 12px;
+    padding: 0.7rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.04em;
+  }
+
+  .btn-prev, .btn-next {
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .btn-prev:hover, .btn-next:hover {
+    background: rgba(255,255,255,0.1);
+    transform: translateY(-2px);
+  }
+
+  .btn-flip {
+    background: linear-gradient(135deg, var(--accent), #0288d1);
+    color: #001f3f;
+    font-weight: 600;
+  }
+
+  .btn-flip:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(79,195,247,0.3);
+  }
+
+  .btn-shuffle {
+    background: rgba(244,143,177,0.1);
+    color: var(--accent2);
+    border: 1px solid rgba(244,143,177,0.2);
+  }
+
+  .btn-shuffle:hover {
+    background: rgba(244,143,177,0.2);
+    transform: translateY(-2px);
+  }
+
+  /* CATEGORY FILTER */
+  .filters {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+    max-width: 600px;
+  }
+
+  .filter-btn {
+    font-size: 0.72rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.04);
+    color: var(--muted);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .filter-btn:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+  .filter-btn.active { background: rgba(79,195,247,0.12); color: var(--accent); border-color: rgba(79,195,247,0.3); }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .scene { animation: fadeSlide 0.4s ease both; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Atomlehre</h1>
+  <p>Lernkarten — Chemie & Physik Grundlagen</p>
+</header>
+
+<div class="filters" id="filters"></div>
+
+<div class="controls">
+  <span class="progress-info" id="progressInfo">Karte 1 von 0</span>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+</div>
+
+<div class="scene" id="scene" onclick="flipCard()">
+  <div class="card" id="card">
+    <div class="card-face card-front">
+      <div class="card-label">❓ Frage</div>
+      <div class="card-text" id="frontText">Laden…</div>
+      <div class="hint">↑ Tippen zum Umdrehen</div>
+    </div>
+    <div class="card-face card-back">
+      <div class="card-label">✓ Antwort</div>
+      <div class="card-text" id="backText"></div>
+      <div class="hint">→ Weiter zur nächsten Karte</div>
+    </div>
+  </div>
+</div>
+
+<div class="btn-row">
+  <button class="btn-prev" onclick="prevCard()">← Zurück</button>
+  <button class="btn-flip" onclick="flipCard()">Umdrehen</button>
+  <button class="btn-next" onclick="nextCard()">Weiter →</button>
+  <button class="btn-shuffle" onclick="shuffle()">⇄ Mischen</button>
+</div>
+
+<script>
+const allCards = [
+  {q:"Wie nennt man die kleinsten, chemisch nicht weiter teilbaren Baueinheiten der Materie?", a:"Atome", cat:"Grundbegriffe"},
+  {q:"Aus welchen zwei Hauptbereichen besteht ein Atom nach dem Kern-Hülle-Modell?", a:"Atomkern und Atomhülle", cat:"Grundbegriffe"},
+  {q:"Welche zwei Arten von Kernbausteinen (Nukleonen) befinden sich im Atomkern?", a:"Protonen und Neutronen", cat:"Grundbegriffe"},
+  {q:"Welche winzigen Teilchen befinden sich in der Atomhülle?", a:"Elektronen", cat:"Grundbegriffe"},
+  {q:"Welche elektrische Ladung tragen Protonen (p⁺)?", a:"Einfach positiv (+)", cat:"Ladungen"},
+  {q:"Welche elektrische Ladung tragen Elektronen (e⁻)?", a:"Einfach negativ (−)", cat:"Ladungen"},
+  {q:"Welche elektrische Ladung tragen Neutronen (n⁰)?", a:"Sie sind elektrisch neutral (ungeladen).", cat:"Ladungen"},
+  {q:"Warum ist ein Atom nach außen hin elektrisch neutral?", a:"Weil die Anzahl der Protonen und Elektronen gleich groß ist.", cat:"Ladungen"},
+  {q:"Wo im Atom konzentriert sich nahezu die gesamte Masse?", a:"Im Atomkern", cat:"Grundbegriffe"},
+  {q:"Was gibt die Ordnungszahl (Z) eines Elements im Periodensystem an?", a:"Die Anzahl der Protonen im Kern.", cat:"Periodensystem"},
+  {q:"Wie nennt man die Summe aus der Anzahl der Protonen und der Neutronen?", a:"Massenzahl (A)", cat:"Grundbegriffe"},
+  {q:"Nach welchem dänischen Physiker ist das Schalenmodell der Atomhülle benannt?", a:"Niels Bohr", cat:"Modelle"},
+  {q:"Wie werden die Elektronenschalen im Bohr'schen Atommodell von innen nach außen benannt?", a:"K, L, M, N, O, P, Q", cat:"Schalenmodell"},
+  {q:"Wie lautet die Formel zur Berechnung der maximalen Elektronenzahl pro Schale n?", a:"2n²", cat:"Schalenmodell"},
+  {q:"Wie viele Elektronen kann die K-Schale maximal aufnehmen?", a:"2", cat:"Schalenmodell"},
+  {q:"Wie viele Elektronen kann die L-Schale maximal aufnehmen?", a:"8", cat:"Schalenmodell"},
+  {q:"Wie viele Elektronen kann die M-Schale maximal aufnehmen?", a:"18", cat:"Schalenmodell"},
+  {q:"Wie nennt man die Elektronen auf der äußersten besetzten Schale?", a:"Außenelektronen (oder Valenzelektronen)", cat:"Schalenmodell"},
+  {q:"Was sagt die Nummer der Hauptgruppe im Periodensystem aus?", a:"Sie gibt die Anzahl der Außenelektronen an.", cat:"Periodensystem"},
+  {q:"Was sagt die Nummer der Periode im Periodensystem aus?", a:"Sie gibt die Anzahl der besetzten Elektronenschalen an.", cat:"Periodensystem"},
+  {q:"Wie nennt man Atome des gleichen Elements mit gleicher Protonenzahl, aber unterschiedlicher Neutronenzahl?", a:"Isotope", cat:"Grundbegriffe"},
+  {q:"Wie nennt man ein elektrisch geladenes Atom oder Molekül?", a:"Ion", cat:"Ionen"},
+  {q:"Wie nennt man ein positiv geladenes Ion?", a:"Kation", cat:"Ionen"},
+  {q:"Wie nennt man ein negativ geladenes Ion?", a:"Anion", cat:"Ionen"},
+  {q:"Wie entstehen Kationen?", a:"Durch die Abgabe von Elektronen aus der Hülle.", cat:"Ionen"},
+  {q:"Wie entstehen Anionen?", a:"Durch die Aufnahme von Elektronen in die Hülle.", cat:"Ionen"},
+  {q:"Das Bestreben von Atomen, eine vollbesetzte Außenschale (meist 8 e⁻) zu erreichen, nennt man …", a:"Oktettregel (Edelgasregel)", cat:"Regeln"},
+  {q:"Welche Elementgruppe besitzt eine voll besetzte Außenschale und reagiert kaum?", a:"Edelgase", cat:"Elementgruppen"},
+  {q:"Wie nennt man die Elemente der 1. Hauptgruppe (außer H)?", a:"Alkalimetalle", cat:"Elementgruppen"},
+  {q:"Wie nennt man die Elemente der 2. Hauptgruppe?", a:"Erdalkalimetalle", cat:"Elementgruppen"},
+  {q:"Wie nennt man die Elemente der 7. Hauptgruppe (Gruppe 17)?", a:"Halogene", cat:"Elementgruppen"},
+  {q:"Wo stehen die Metalle im Periodensystem?", a:"Auf der linken Seite und in der Mitte.", cat:"Periodensystem"},
+  {q:"Wo stehen die Nichtmetalle im Periodensystem?", a:"Auf der rechten Seite (oben).", cat:"Periodensystem"},
+  {q:"Welche Masse hat ein Proton in der atomaren Masseneinheit u?", a:"1 u", cat:"Grundbegriffe"},
+  {q:"Die Masse eines Elektrons ist etwa wie viel mal kleiner als die eines Protons?", a:"2000 mal kleiner", cat:"Grundbegriffe"},
+  {q:"Wie berechnet man die Anzahl der Neutronen eines Atoms?", a:"Massenzahl minus Ordnungszahl (A − Z)", cat:"Grundbegriffe"},
+  {q:"Welches chemische Element hat das Symbol H?", a:"Wasserstoff", cat:"Symbole"},
+  {q:"Welches chemische Element hat das Symbol C?", a:"Kohlenstoff", cat:"Symbole"},
+  {q:"Welches chemische Element hat das Symbol O?", a:"Sauerstoff", cat:"Symbole"},
+  {q:"Welches chemische Element hat das Symbol Na?", a:"Natrium", cat:"Symbole"},
+  {q:"Welches chemische Element hat das Symbol Fe?", a:"Eisen", cat:"Symbole"},
+  {q:"Welches chemische Element hat das Symbol Au?", a:"Gold", cat:"Symbole"},
+  {q:"Welches chemische Element hat das Symbol Ag?", a:"Silber", cat:"Symbole"},
+  {q:"Welches chemische Element hat das Symbol Cu?", a:"Kupfer", cat:"Symbole"},
+  {q:"Welches chemische Element hat das Symbol Pb?", a:"Blei", cat:"Symbole"},
+  {q:"Welches chemische Element hat das Symbol K?", a:"Kalium", cat:"Symbole"},
+  {q:"Welches chemische Element hat das Symbol P?", a:"Phosphor", cat:"Symbole"},
+  {q:"Welches Element hat die Ordnungszahl 8?", a:"Sauerstoff (O)", cat:"Periodensystem"},
+  {q:"Zu welcher Hauptgruppe gehört ein Atom mit 7 Außenelektronen?", a:"7. Hauptgruppe (Halogene)", cat:"Periodensystem"},
+  {q:"In welcher Periode steht ein Atom, dessen Elektronen auf 3 Schalen verteilt sind?", a:"3. Periode", cat:"Periodensystem"},
+  {q:"Was ist Deuterium?", a:"Ein Isotop des Wasserstoffs mit einem Proton und einem Neutron.", cat:"Grundbegriffe"},
+  {q:"Was ist Tritium?", a:"Ein Isotop des Wasserstoffs mit einem Proton und zwei Neutronen.", cat:"Grundbegriffe"},
+  {q:"Nenne eine typische physikalische Eigenschaft von Metallen.", a:"Gute elektrische Leitfähigkeit (oder metallischer Glanz).", cat:"Elementgruppen"},
+  {q:"Was bedeutet der Begriff 'Nukleon'?", a:"Kernbaustein (Sammelbegriff für Protonen und Neutronen).", cat:"Grundbegriffe"},
+  {q:"Welche Ladung hat ein Magnesium-Ion (Mg²⁺)?", a:"Zweifach positiv", cat:"Ionen"},
+  {q:"Welche Ladung hat ein Oxid-Ion (O²⁻)?", a:"Zweifach negativ", cat:"Ionen"},
+  {q:"Wie viele Protonen hat das Element Helium (He)?", a:"2", cat:"Grundbegriffe"},
+  {q:"Zu welcher Elementgruppe gehört Chlor (Cl)?", a:"Halogene", cat:"Elementgruppen"},
+  {q:"Zu welcher Elementgruppe gehört Calcium (Ca)?", a:"Erdalkalimetalle", cat:"Elementgruppen"},
+  {q:"Welches Element steht in der 2. Periode und der 4. Hauptgruppe?", a:"Kohlenstoff (C)", cat:"Periodensystem"},
+  {q:"Wie viele Außenelektronen haben die Elemente der Stickstoffgruppe (5. HG)?", a:"5", cat:"Periodensystem"},
+  {q:"Wie nennt man Elemente mit Eigenschaften von Metallen und Nichtmetallen?", a:"Halbmetalle", cat:"Elementgruppen"},
+  {q:"Was passiert mit der Reaktivität der Alkalimetalle von oben nach unten in der Gruppe?", a:"Die Reaktivität nimmt zu.", cat:"Elementgruppen"},
+  {q:"Warum geben Metalle ihre Außenelektronen meist ab?", a:"Um die stabile Edelgaskonfiguration zu erreichen.", cat:"Regeln"},
+  {q:"Was besagt das Rutherford'sche Atommodell?", a:"Das Atom besteht aus einem winzigen, positiven Kern und einer fast leeren Hülle.", cat:"Modelle"},
+  {q:"Wie viele Neutronen hat ein Kohlenstoff-Atom mit der Massenzahl 12?", a:"6", cat:"Grundbegriffe"},
+  {q:"Wie viele Elektronen besitzt ein neutrales Fluor-Atom (OZ 9)?", a:"9", cat:"Grundbegriffe"},
+  {q:"Wie viele Valenzelektronen hat Aluminium (Al, 3. Hauptgruppe)?", a:"3", cat:"Periodensystem"},
+  {q:"Welches Edelgas hat nur 2 Elektronen auf seiner Außenschale?", a:"Helium", cat:"Elementgruppen"},
+  {q:"Wie wird ein Chlor-Atom zum Chlorid-Ion?", a:"Es nimmt ein Elektron auf (Cl⁻).", cat:"Ionen"},
+  {q:"Was ist die Hauptursache für die chemischen Eigenschaften eines Elements?", a:"Die Anzahl der Außenelektronen.", cat:"Grundbegriffe"},
+  {q:"Wie nennt man die 6. Hauptgruppe im Periodensystem?", a:"Chalkogene (oder Sauerstoffgruppe)", cat:"Elementgruppen"},
+  {q:"Nenne ein typisches Nichtmetall, das bei Raumtemperatur flüssig ist.", a:"Brom", cat:"Elementgruppen"},
+  {q:"Was ist der Hauptunterschied zwischen Schalenmodell und Kern-Hülle-Modell?", a:"Das Schalenmodell ordnet die Elektronen bestimmten Energieniveaus (Schalen) zu.", cat:"Modelle"},
+  {q:"Welche Ladung hat ein Atomkern?", a:"Positiv", cat:"Ladungen"},
+  {q:"Was passiert, wenn ein Atom ein Proton verlieren würde?", a:"Es würde zu einem Atom eines anderen Elements werden.", cat:"Grundbegriffe"},
+];
+
+const cats = ["Alle", ...new Set(allCards.map(c => c.cat))];
+let activeFilter = "Alle";
+let cards = [...allCards];
+let current = 0;
+let flipped = false;
+
+// Build filter buttons
+const filtersEl = document.getElementById("filters");
+cats.forEach(cat => {
+  const btn = document.createElement("button");
+  btn.className = "filter-btn" + (cat === "Alle" ? " active" : "");
+  btn.textContent = cat;
+  btn.onclick = () => {
+    activeFilter = cat;
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.textContent === cat));
+    cards = activeFilter === "Alle" ? [...allCards] : allCards.filter(c => c.cat === cat);
+    current = 0;
+    showCard();
+  };
+  filtersEl.appendChild(btn);
+});
+
+function showCard() {
+  flipped = false;
+  document.getElementById("card").classList.remove("flipped");
+  document.getElementById("frontText").innerHTML = cards[current].q;
+  document.getElementById("backText").innerHTML = cards[current].a;
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = cards.length;
+  const idx = current + 1;
+  document.getElementById("progressInfo").textContent = `Karte ${idx} von ${total}`;
+  document.getElementById("progressBar").style.width = `${(idx / total) * 100}%`;
+}
+
+function flipCard() {
+  flipped = !flipped;
+  document.getElementById("card").classList.toggle("flipped", flipped);
+}
+
+function nextCard() {
+  current = (current + 1) % cards.length;
+  showCard();
+}
+
+function prevCard() {
+  current = (current - 1 + cards.length) % cards.length;
+  showCard();
+}
+
+function shuffle() {
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  current = 0;
+  showCard();
+}
+
+// Keyboard navigation
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") nextCard();
+  else if (e.key === "ArrowLeft") prevCard();
+  else if (e.key === " " || e.key === "Enter") { e.preventDefault(); flipCard(); }
+});
+
+showCard();
+</script>
+</body>
+</html>
